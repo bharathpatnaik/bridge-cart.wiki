@@ -20,7 +20,7 @@ Our architecture employs a **Medallion** (Raw → Silver → Gold) concept to en
 2. **Silver Layer**: Cleans and standardizes the raw data, making it analysis-friendly.  
 3. **Gold Layer**: Final aggregated tables, including segmentation assignments and historical records for key metrics.
 
-From an **infrastructure** perspective, we orchestrate data flows with [Airflow](https://airflow.apache.org/) , and use [Kafka](https://kafka.apache.org/) for real-time data generation & ingestion.
+From an **infrastructure** perspective, we orchestrate data flows with Airflow, and use Kafka for real-time data generation & ingestion.
 
 We use a [docker](https://github.com/bharathpatnaik/bridge-cart/blob/main/docker-compose.yml) fleet to manage all our services.
 
