@@ -22,6 +22,8 @@ Our architecture employs a **Medallion** (Raw → Silver → Gold) concept to en
 
 From an **infrastructure** perspective, we orchestrate data flows with [Airflow](https://airflow.apache.org/) , and use [Kafka](https://kafka.apache.org/) for real-time data generation & ingestion.
 
+We use a [docker](https://github.com/bharathpatnaik/bridge-cart/blob/main/docker-compose.yml) fleet to manage all our services.
+
 <img width="1667" alt="image" src="https://github.com/user-attachments/assets/1709be25-d6de-41b2-bf87-38420fc586c2" />
 
 
@@ -35,10 +37,15 @@ To power demos and testing, we create **synthetic data** with:
 
 Because the data is artificially generated, we can rapidly produce new scenarios (like flash sales or holiday spikes) to test our pipelines trying to keep it close to live production data.
 
+We use an [Airflow DAG](https://github.com/bharathpatnaik/bridge-cart/blob/main/airflow/dags/customer_segmentation_dag.py) to manage the pipeline.
+
+<img width="1688" alt="graph" src="https://github.com/user-attachments/assets/7ae1c50c-99b1-4546-b501-c8f04ce4405b" />
+
+
 ---
 
 ## 4. Database Design
-We employ a **PostgreSQL** database (though the design is portable to other SQL systems). Tables are grouped by layer:
+We employ a **PostgreSQL** [database](https://github.com/bharathpatnaik/bridge-cart/blob/main/catalog/create_tables.sql) (though the design is portable to other SQL systems). Tables are grouped by layer:
 
 ![data_model](https://github.com/user-attachments/assets/abffa8fb-0b87-4af7-a2f9-2429296f32f1)
 
@@ -46,7 +53,7 @@ We employ a **PostgreSQL** database (though the design is portable to other SQL 
 
 2. **Silver Tables**: Deduplicated, standardized columns (e.g., consistent timezones, gender encoded as 0/1).
 
-3. **Gold Tables**  
+3. **[Gold Tables](https://github.com/bharathpatnaik/bridge-cart/blob/main/catalog/demo/gold_customers_segments.csv)**  
    - Contain enriched fields like **Customer Lifetime Value (CLV)**, **segmentation labels**, and **churn indicators**.
    - Some tables use **SCD2** (Slowly Changing Dimensions Type 2) for capturing historical changes over time.
 
@@ -69,6 +76,8 @@ We provide a **reports** section with:
 - **[Dashboards](https://github.com/bharathpatnaik/bridge-cart/blob/main/reports/figures/BridgeCart%20Analytics.pdf)** showing churn rate, segment-level metrics (e.g., average order value, segment contribution).
 - **[Automated Visualizations](https://github.com/bharathpatnaik/bridge-cart/blob/main/reports/app.py)**: Plotly/Flask apps or Jupyter notebooks that let business stakeholders quickly see how segments and KPIs are changing over time.
 - **SCD2 Analytics**: Historical tracking of changes to segment definitions and metrics, making it easier to understand trends.
+
+[Here's a demo](https://github.com/bharathpatnaik/bridge-cart/blob/main/reports/figures/Dashboard%20Demo.mp4) (download the video and play it) that demonstrates what type of analyses can be performed given the reporting in place.
 
 **Business Benefit**: Marketing teams and product owners can make informed decisions about promotions, new customer acquisition strategies, and personalized campaigns.
 
