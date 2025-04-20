@@ -1,8 +1,5 @@
-# Project Wiki Guide
+# BridgeCart Analytics
 
-Below is an overview of the key elements in this repository. Each section provides a **business-level** explanation of what each component does and why it matters. Where relevant, you can link each heading to more detailed pages within your Wiki.
-
----
 
 ## 1. Company Overview
 Our e-commerce platform, **BridgeCart**, aims to offer a personalized shopping experience by understanding and segmenting customers based on their purchase patterns, demographics, and engagement. The company is focused on:
