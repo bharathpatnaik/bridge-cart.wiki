@@ -23,9 +23,6 @@ Our architecture employs a **Medallion** (Raw → Silver → Gold) concept to en
 2. **Silver Layer**: Cleans and standardizes the raw data, making it analysis-friendly.  
 3. **Gold Layer**: Final aggregated tables, including segmentation assignments and historical records for key metrics.
 
-![data_model](https://github.com/user-attachments/assets/abffa8fb-0b87-4af7-a2f9-2429296f32f1)
-
-
 From an **infrastructure** perspective, we orchestrate data flows with [Airflow](https://airflow.apache.org/) , and use [Kafka](https://kafka.apache.org/) for real-time data generation & ingestion.
 
 <img width="1667" alt="image" src="https://github.com/user-attachments/assets/1709be25-d6de-41b2-bf87-38420fc586c2" />
@@ -36,21 +33,21 @@ From an **infrastructure** perspective, we orchestrate data flows with [Airflow]
 ## 3. Data Generation Mechanism
 To power demos and testing, we create **synthetic data** with:
 - **[Faker](https://faker.readthedocs.io/)** for customer profiles.
-- **[Custom Scripts](customer_segmentation/data_generation.py)** for generating realistic purchase behavior (e.g., coupon usage, random discount amounts).
-- **Kafka** for streaming these synthetic records into the system, mimicking real-time data flow.
+- **[Custom Scripts](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/data_generation.py)** for generating realistic purchase behavior (e.g., coupon usage, random discount amounts).
+- **[Kafka](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/ingestion.py)** for streaming these synthetic records into the system, mimicking real-time data flow.
 
-Because the data is artificially generated, we can rapidly produce new scenarios (like flash sales or holiday spikes) to test our pipelines without relying on live production data.
+Because the data is artificially generated, we can rapidly produce new scenarios (like flash sales or holiday spikes) to test our pipelines trying to keep it close to live production data.
 
 ---
 
 ## 4. Database Design
 We employ a **PostgreSQL** database (though the design is portable to other SQL systems). Tables are grouped by layer:
 
-1. **Raw Tables**  
-   - Store transactions as-is for auditing and replay.
+![data_model](https://github.com/user-attachments/assets/abffa8fb-0b87-4af7-a2f9-2429296f32f1)
 
-2. **Silver Tables**  
-   - Deduplicated, standardized columns (e.g., consistent timezones, gender encoded as 0/1).
+1. **Raw Tables**: Store transactions as-is for auditing and replay.
+
+2. **Silver Tables**: Deduplicated, standardized columns (e.g., consistent timezones, gender encoded as 0/1).
 
 3. **Gold Tables**  
    - Contain enriched fields like **Customer Lifetime Value (CLV)**, **segmentation labels**, and **churn indicators**.
@@ -61,19 +58,19 @@ This structure ensures each stage has a clear responsibility and that data can b
 ---
 
 ## 5. Data Capture and Processing Mechanisms (including ML)
-1. **Kafka Consumer** or **Batch Loader**: Reads incoming transactions and lands them into the Raw Layer.
-2. **ETL/ELT to Silver**: Uses scripts or Airflow tasks to clean and unify records (removing duplicates, handling missing values).
-3. **ML Integration**:
-   - **Clustering (K-Means)**: Assigns customers to segments based on purchase behavior (CLV, spending patterns).
-   - **Feature Engineering**: Adds derived columns like total spend or churn flags.
+1. **[Kafka Consumer](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/ingestion.py)**: Reads incoming transactions and lands them into the Raw Layer.
+2. **[ETL to Silver](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/transformation.py)**: Uses scripts or Airflow tasks to clean and unify records (removing duplicates, handling missing values).
+3. **[ML Integration](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/modeling/predict.py)**:
+   - **[Clustering](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/segmentation.py) (K-Means)**: Assigns customers to segments based on purchase behavior (CLV, spending patterns).
+   - **[Feature Engineering](https://github.com/bharathpatnaik/bridge-cart/blob/main/customer_segmentation/segmentation.py)**: Adds derived columns like total spend or churn flags.
    - **Scoring**: Assigns segment labels or churn probabilities back into the database for use in the Gold Layer.
 
 ---
 
-## 6. Reporting Mechanism
+## 6. **Reporting Mechanism**
 We provide a **reports** section with:
-- **Dashboards** showing churn rate, segment-level metrics (e.g., average order value, segment contribution).
-- **Automated Visualization**: Plotly/Flask apps or Jupyter notebooks that let business stakeholders quickly see how segments and KPIs are changing over time.
+- **[Dashboards](https://github.com/bharathpatnaik/bridge-cart/blob/main/reports/figures/BridgeCart%20Analytics.pdf)** showing churn rate, segment-level metrics (e.g., average order value, segment contribution).
+- **[Automated Visualizations](https://github.com/bharathpatnaik/bridge-cart/blob/main/reports/app.py)**: Plotly/Flask apps or Jupyter notebooks that let business stakeholders quickly see how segments and KPIs are changing over time.
 - **SCD2 Analytics**: Historical tracking of changes to segment definitions and metrics, making it easier to understand trends.
 
 **Business Benefit**: Marketing teams and product owners can make informed decisions about promotions, new customer acquisition strategies, and personalized campaigns.
@@ -88,9 +85,7 @@ We provide a **reports** section with:
 
 ---
 
-### Further Reading
-- **[Synthetic Data Script](#)**: (Link to your data-generation wiki page)
-- **[Airflow DAG Overview](#)**: (Link to your orchestration wiki page)
-- **[Reporting Dashboards](#)**: (Link to your reporting or BI tool wiki page)
+### References
+- **[Data Science Cookie Cutter Template](https://cookiecutter-data-science.drivendata.org/)**: Base for our code structure and layout
+- **[Customer Segmentation KPIs](https://mark-bridges.medium.com/kpi-management-series-customer-segmentation-and-analysis-kpis-e70278643992)**: Base for what KPIs to keep an eye out for while segmenting
 
-Feel free to explore each topic above for deeper insights into the end-to-end process, best practices, and future improvements planned for BridgeCart.
